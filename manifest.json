@@ -1,0 +1,10 @@
+{
+  "name": "Basket Stats",
+  "short_name": "Basket Stats",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1677ff",
+  "description": "Application de statistiques de basket pour Tom",
+  "icons": []
+}

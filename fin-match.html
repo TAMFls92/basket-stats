@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Fin du match - Basket Stats</title>
+
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: white;
+    color: black;
+}
+
+.app {
+    max-width: 800px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+.box {
+    border: 2px solid #1677ff;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+h2 {
+    text-align: center;
+    margin-top: 0;
+}
+
+.match-info {
+    text-align: center;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.scores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 20px;
+    text-align: center;
+}
+
+.resultat {
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    padding: 20px;
+    border-radius: 15px;
+    background: #f2f6ff;
+    margin-top: 20px;
+}
+
+.stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 5px;
+    border-bottom: 1px solid #ddd;
+    font-size: 17px;
+}
+
+.stat strong {
+    font-size: 19px;
+}
+
+button {
+    width: 100%;
+    padding: 18px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 14px;
+    background: #1677ff;
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.retour {
+    background: white;
+    color: #1677ff;
+    border: 2px solid #1677ff;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>🏀 FIN DU MATCH</h1>
+
+
+<div class="box">
+
+<h2>🏆 SCORE DU MATCH</h2>
+
+<div class="match-info">
+
+<div id="equipes">
+Mon équipe — Adversaire
+</div>
+
+<div id="dateMatch">
+Date du match
+</div>
+
+</div>
+
+
+<div class="scores">
+
+<div>
+
+<label for="scoreEquipe">
+Mon équipe
+</label>
+
+<input
+id="scoreEquipe"
+type="number"
+min="0"
+placeholder="0"
+>
+
+</div>
+
+
+<div>
+
+<label for="scoreAdversaire">
+Adversaire
+</label>
+
+<input
+id="scoreAdversaire"
+type="number"
+min="0"
+placeholder="0"
+>
+
+</div>
+
+</div>
+
+
+<div id="resultat" class="resultat">
+Entre les deux scores
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>👤 TOM — N°8</h2>
+
+<div class="stat">
+<span>Points</span>
+<strong id="points">0</strong>
+</div>
+
+<div class="stat">
+<span>Tirs</span>
+<strong id="tirs">0 / 0</strong>
+</div>
+
+<div class="stat">
+<span>2 points</span>
+<strong id="deuxPoints">0 / 0</strong>
+</div>
+
+<div class="stat">
+<span>3 points</span>
+<strong id="troisPoints">0 / 0</strong>
+</div>
+
+<div class="stat">
+<span>Lancers francs</span>
+<strong id="lancersFrancs">0 / 0</strong>
+</div>
+
+<div class="stat">
+<span>Rebonds</span>
+<strong id="rebonds">0</strong>
+</div>
+
+<div class="stat">
+<span>Rebonds offensifs</span>
+<strong id="rebondsOffensifs">0</strong>
+</div>
+
+<div class="stat">
+<span>Rebonds défensifs</span>
+<strong id="rebondsDefensifs">0</strong>
+</div>
+
+<div class="stat">
+<span>Passes décisives</span>
+<strong id="passesDecisives">0</strong>
+</div>
+
+<div class="stat">
+<span>Interceptions</span>
+<strong id="interceptions">0</strong>
+</div>
+
+<div class="stat">
+<span>Contres</span>
+<strong id="contres">0</strong>
+</div>
+
+<div class="stat">
+<span>Pertes de balle</span>
+<strong id="pertesDeBalle">0</strong>
+</div>
+
+<div class="stat">
+<span>Fautes</span>
+<strong id="fautes">0</strong>
+</div>
+
+<div class="stat">
+<span>Temps de jeu</span>
+<strong id="tempsJeu">00:00</strong>
+</div>
+
+</div>
+
+
+<button onclick="enregistrerMatch()">
+💾 ENREGISTRER LE MATCH
+</button>
+
+
+<button
+class="retour"
+onclick="window.location.href='index.html'"
+>
+🏠 ACCUEIL
+</button>
+
+
+</div>
+
+
+<script>
+
+let donnees = localStorage.getItem("basketStatsMatch");
+
+
+if (donnees) {
+
+    let match = JSON.parse(donnees);
+
+    let stats = match.stats;
+
+
+    document.getElementById("equipes").textContent =
+        (match.equipe || "Mon équipe") +
+        " — " +
+        (match.adversaire || "Adversaire");
+
+
+    document.getElementById("dateMatch").textContent =
+        match.date || "Date inconnue";
+
+
+    document.getElementById("points").textContent =
+        stats.points;
+
+    document.getElementById("tirs").textContent =
+        stats.tirsReussis + " / " + stats.tirsTentes;
+
+    document.getElementById("deuxPoints").textContent =
+        stats.deuxReussis + " / " + stats.deuxTentes;
+
+    document.getElementById("troisPoints").textContent =
+        stats.troisReussis + " / " + stats.troisTentes;
+
+    document.getElementById("lancersFrancs").textContent =
+        stats.lfReussis + " / " + stats.lfTentes;
+
+    document.getElementById("rebonds").textContent =
+        stats.rebondsOffensifs +
+        stats.rebondsDefensifs;
+
+    document.getElementById("rebondsOffensifs").textContent =
+        stats.rebondsOffensifs;
+
+    document.getElementById("rebondsDefensifs").textContent =
+        stats.rebondsDefensifs;
+
+    document.getElementById("passesDecisives").textContent =
+        stats.passesDecisives;
+
+    document.getElementById("interceptions").textContent =
+        stats.interceptions;
+
+    document.getElementById("contres").textContent =
+        stats.contres;
+
+    document.getElementById("pertesDeBalle").textContent =
+        stats.pertesDeBalle;
+
+    document.getElementById("fautes").textContent =
+        stats.fautes;
+
+
+    let minutes =
+        Math.floor(match.tempsJeu / 60);
+
+    let secondes =
+        match.tempsJeu % 60;
+
+
+    document.getElementById("tempsJeu").textContent =
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(secondes).padStart(2, "0");
+
+}
+
+
+function mettreAJourResultat() {
+
+    let equipe =
+        document.getElementById("scoreEquipe").value;
+
+    let adversaire =
+        document.getElementById("scoreAdversaire").value;
+
+    let resultat =
+        document.getElementById("resultat");
+
+
+    if (equipe === "" || adversaire === "") {
+
+        resultat.textContent =
+            "Entre les deux scores";
+
+        return;
+    }
+
+
+    equipe = Number(equipe);
+    adversaire = Number(adversaire);
+
+
+    if (equipe > adversaire) {
+
+        resultat.textContent =
+            "🏆 VICTOIRE !";
+
+    }
+
+    else if (equipe < adversaire) {
+
+        resultat.textContent =
+            "❌ DÉFAITE";
+
+    }
+
+    else {
+
+        resultat.textContent =
+            "🤝 ÉGALITÉ";
+
+    }
+
+}
+
+
+document.getElementById("scoreEquipe")
+.addEventListener(
+    "input",
+    mettreAJourResultat
+);
+
+
+document.getElementById("scoreAdversaire")
+.addEventListener(
+    "input",
+    mettreAJourResultat
+);
+
+
+function enregistrerMatch() {
+
+    let equipeScore =
+        document.getElementById("scoreEquipe").value;
+
+    let adversaireScore =
+        document.getElementById("scoreAdversaire").value;
+
+
+    if (
+        equipeScore === "" ||
+        adversaireScore === ""
+    ) {
+
+        alert(
+            "Entre d'abord les deux scores."
+        );
+
+        return;
+    }
+
+
+    let donnees =
+        localStorage.getItem("basketStatsMatch");
+
+
+    if (!donnees) {
+
+        alert(
+            "Les statistiques du match n'ont pas été trouvées."
+        );
+
+        return;
+    }
+
+
+    let match =
+        JSON.parse(donnees);
+
+
+    match.scoreEquipe =
+        Number(equipeScore);
+
+    match.scoreAdversaire =
+        Number(adversaireScore);
+
+
+    let matchs =
+        JSON.parse(
+            localStorage.getItem(
+                "basketStatsMatchs"
+            ) || "[]"
+        );
+
+
+    matchs.push(match);
+
+
+    localStorage.setItem(
+        "basketStatsMatchs",
+        JSON.stringify(matchs)
+    );
+
+
+    alert("✅ Match enregistré !");
+
+
+    window.location.href =
+        "index.html";
+
+}
+
+</script>
+
+</body>
+
+</html>

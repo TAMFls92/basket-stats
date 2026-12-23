@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Statistiques saison - Basket Stats</title>
+
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: white;
+    color: black;
+}
+
+.app {
+    max-width: 900px;
+    margin: auto;
+    padding: 25px 20px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+.box {
+    border: 2px solid #1677ff;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    text-align: center;
+    margin-top: 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.stat {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 17px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 5px;
+}
+
+.record {
+    text-align: center;
+    font-size: 20px;
+    padding: 15px;
+    background: #f2f6ff;
+    border-radius: 12px;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    margin-top: 5px;
+    border-radius: 14px;
+    background: white;
+    color: #1677ff;
+    border: 2px solid #1677ff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>📊 STATISTIQUES SAISON</h1>
+
+
+<div class="box">
+
+<h2>🏀 MATCHS</h2>
+
+<div class="stats">
+
+<div class="stat">
+Matchs joués
+<strong id="matchs">0</strong>
+</div>
+
+<div class="stat">
+Victoires
+<strong id="victoires">0</strong>
+</div>
+
+<div class="stat">
+Défaites
+<strong id="defaites">0</strong>
+</div>
+
+<div class="stat">
+Égalités
+<strong id="egalites">0</strong>
+</div>
+
+<div class="stat">
+Taux de victoire
+<strong id="tauxVictoire">0 %</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>📈 MOYENNES PAR MATCH</h2>
+
+<div class="stats">
+
+<div class="stat">
+Points
+<strong id="moyPoints">0</strong>
+</div>
+
+<div class="stat">
+Rebonds
+<strong id="moyRebonds">0</strong>
+</div>
+
+<div class="stat">
+Passes décisives
+<strong id="moyPasses">0</strong>
+</div>
+
+<div class="stat">
+Interceptions
+<strong id="moyInterceptions">0</strong>
+</div>
+
+<div class="stat">
+Contres
+<strong id="moyContres">0</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>🎯 RÉUSSITE AUX TIRS</h2>
+
+<div class="stats">
+
+<div class="stat">
+2 points
+<strong id="pourcentageDeux">0 %</strong>
+</div>
+
+<div class="stat">
+3 points
+<strong id="pourcentageTrois">0 %</strong>
+</div>
+
+<div class="stat">
+Lancers francs
+<strong id="pourcentageLF">0 %</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>🏆 TOTAUX DE LA SAISON</h2>
+
+<div class="stats">
+
+<div class="stat">
+Points
+<strong id="totalPoints">0</strong>
+</div>
+
+<div class="stat">
+Rebonds
+<strong id="totalRebonds">0</strong>
+</div>
+
+<div class="stat">
+Passes décisives
+<strong id="totalPasses">0</strong>
+</div>
+
+<div class="stat">
+Interceptions
+<strong id="totalInterceptions">0</strong>
+</div>
+
+<div class="stat">
+Contres
+<strong id="totalContres">0</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>⭐ RECORD DE LA SAISON</h2>
+
+<div class="record" id="record">
+Aucun match enregistré.
+</div>
+
+</div>
+
+
+<button onclick="window.location.href='index.html'">
+🏠 RETOUR À L'ACCUEIL
+</button>
+
+</div>
+
+
+<script>
+
+let matchs =
+    JSON.parse(
+        localStorage.getItem("basketStatsMatchs") || "[]"
+    );
+
+
+let nombreMatchs = matchs.length;
+
+let victoires = 0;
+let defaites = 0;
+let egalites = 0;
+
+let totalPoints = 0;
+let totalRebonds = 0;
+let totalPasses = 0;
+let totalInterceptions = 0;
+let totalContres = 0;
+
+let totalDeuxReussis = 0;
+let totalDeuxTentes = 0;
+
+let totalTroisReussis = 0;
+let totalTroisTentes = 0;
+
+let totalLFReussis = 0;
+let totalLFTentes = 0;
+
+let meilleurScore = -1;
+let meilleurMatch = null;
+
+
+for (let match of matchs) {
+
+    let stats = match.stats;
+
+
+    if (match.scoreEquipe > match.scoreAdversaire) {
+
+        victoires++;
+
+    }
+
+    else if (match.scoreEquipe < match.scoreAdversaire) {
+
+        defaites++;
+
+    }
+
+    else {
+
+        egalites++;
+
+    }
+
+
+    totalPoints += stats.points;
+
+
+    totalRebonds +=
+        stats.rebondsOffensifs +
+        stats.rebondsDefensifs;
+
+
+    totalPasses +=
+        stats.passesDecisives;
+
+
+    totalInterceptions +=
+        stats.interceptions;
+
+
+    totalContres +=
+        stats.contres;
+
+
+    totalDeuxReussis +=
+        stats.deuxReussis;
+
+
+    totalDeuxTentes +=
+        stats.deuxTentes;
+
+
+    totalTroisReussis +=
+        stats.troisReussis;
+
+
+    totalTroisTentes +=
+        stats.troisTentes;
+
+
+    totalLFReussis +=
+        stats.lfReussis;
+
+
+    totalLFTentes +=
+        stats.lfTentes;
+
+
+    if (stats.points > meilleurScore) {
+
+        meilleurScore = stats.points;
+
+        meilleurMatch = match;
+
+    }
+
+}
+
+
+function pourcentage(reussis, tentes) {
+
+    if (tentes === 0) {
+
+        return 0;
+
+    }
+
+    return Math.round(
+        (reussis / tentes) * 100
+    );
+
+}
+
+
+let tauxVictoire = 0;
+
+if (nombreMatchs > 0) {
+
+    tauxVictoire =
+        (victoires / nombreMatchs) * 100;
+
+}
+
+
+document.getElementById("matchs").textContent =
+    nombreMatchs;
+
+
+document.getElementById("victoires").textContent =
+    victoires;
+
+
+document.getElementById("defaites").textContent =
+    defaites;
+
+
+document.getElementById("egalites").textContent =
+    egalites;
+
+
+document.getElementById("tauxVictoire").textContent =
+    tauxVictoire.toFixed(1) + " %";
+
+
+document.getElementById("totalPoints").textContent =
+    totalPoints;
+
+
+document.getElementById("totalRebonds").textContent =
+    totalRebonds;
+
+
+document.getElementById("totalPasses").textContent =
+    totalPasses;
+
+
+document.getElementById("totalInterceptions").textContent =
+    totalInterceptions;
+
+
+document.getElementById("totalContres").textContent =
+    totalContres;
+
+
+document.getElementById("pourcentageDeux").textContent =
+    pourcentage(
+        totalDeuxReussis,
+        totalDeuxTentes
+    ) + " %";
+
+
+document.getElementById("pourcentageTrois").textContent =
+    pourcentage(
+        totalTroisReussis,
+        totalTroisTentes
+    ) + " %";
+
+
+document.getElementById("pourcentageLF").textContent =
+    pourcentage(
+        totalLFReussis,
+        totalLFTentes
+    ) + " %";
+
+
+if (nombreMatchs > 0) {
+
+    document.getElementById("moyPoints").textContent =
+        (totalPoints / nombreMatchs).toFixed(1);
+
+
+    document.getElementById("moyRebonds").textContent =
+        (totalRebonds / nombreMatchs).toFixed(1);
+
+
+    document.getElementById("moyPasses").textContent =
+        (totalPasses / nombreMatchs).toFixed(1);
+
+
+    document.getElementById("moyInterceptions").textContent =
+        (totalInterceptions / nombreMatchs).toFixed(1);
+
+
+    document.getElementById("moyContres").textContent =
+        (totalContres / nombreMatchs).toFixed(1);
+
+}
+
+
+if (meilleurMatch) {
+
+    document.getElementById("record").innerHTML =
+
+        "🔥 <strong>" +
+        meilleurScore +
+        " points</strong><br><br>" +
+
+        (meilleurMatch.equipe || "Mon équipe") +
+        " — " +
+        (meilleurMatch.adversaire || "Adversaire") +
+        "<br>" +
+
+        "Score : " +
+        meilleurMatch.scoreEquipe +
+        " - " +
+        meilleurMatch.scoreAdversaire +
+        "<br>" +
+
+        "📅 " +
+        (meilleurMatch.date || "Date inconnue");
+
+}
+
+</script>
+
+</body>
+
+</html>

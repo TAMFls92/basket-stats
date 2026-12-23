@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Match - Basket Stats</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: white;
+    color: black;
+}
+
+.app {
+    max-width: 900px;
+    margin: auto;
+    padding: 18px 12px 30px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 30px;
+    margin: 5px 0 8px;
+}
+
+.info {
+    text-align: center;
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.timer {
+    text-align: center;
+    font-size: 34px;
+    font-weight: bold;
+    color: #1677ff;
+    margin: 15px 0;
+}
+
+.box {
+    border: 2px solid #1677ff;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+h2 {
+    text-align: center;
+    margin: 0 0 14px;
+    font-size: 22px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    background: #fafafa;
+}
+
+.stat span {
+    display: block;
+    font-size: 15px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 5px;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.action {
+    min-height: 65px;
+    padding: 10px;
+    border: none;
+    border-radius: 13px;
+    background: #1677ff;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.action:active {
+    transform: scale(0.97);
+}
+
+.success {
+    background: #20b26b;
+}
+
+.danger {
+    background: #e74c3c;
+}
+
+.orange {
+    background: #f28c28;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.control {
+    min-height: 55px;
+    padding: 12px;
+    border-radius: 13px;
+    border: 2px solid #1677ff;
+    background: white;
+    color: #1677ff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.mi-temps {
+    width: 100%;
+    min-height: 58px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 14px;
+    background: #f28c28;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.annuler {
+    width: 100%;
+    min-height: 65px;
+    border: none;
+    border-radius: 14px;
+    background: #f28c28;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.fin {
+    width: 100%;
+    min-height: 62px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 15px;
+    background: #1677ff;
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pourcentage {
+    margin-top: 6px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #1677ff;
+}
+
+@media (max-width: 600px) {
+
+    .app {
+        padding: 15px 10px 25px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    .actions {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .action {
+        min-height: 62px;
+        font-size: 16px;
+    }
+
+    .timer {
+        font-size: 32px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>🏀 MATCH EN COURS</h1>
+
+<div class="info" id="equipes">
+Mon équipe — Adversaire
+</div>
+
+<div class="info" id="date">
+Date
+</div>
+
+<div class="timer" id="timer">
+00:00
+</div>
+
+
+<div class="box">
+
+<h2>⭐ TOM — N°8</h2>
+
+<div class="stats">
+
+<div class="stat">
+<span>Points</span>
+<strong id="points">0</strong>
+</div>
+
+<div class="stat">
+<span>Tirs</span>
+<strong id="tirs">0 / 0</strong>
+</div>
+
+<div class="stat">
+<span>2 points</span>
+<strong id="deuxPoints">0 / 0</strong>
+<div class="pourcentage" id="pourcentageDeux">
+0 %
+</div>
+</div>
+
+<div class="stat">
+<span>3 points</span>
+<strong id="troisPoints">0 / 0</strong>
+<div class="pourcentage" id="pourcentageTrois">
+0 %
+</div>
+</div>
+
+<div class="stat">
+<span>Lancers francs</span>
+<strong id="lancersFrancs">0 / 0</strong>
+<div class="pourcentage" id="pourcentageLF">
+0 %
+</div>
+</div>
+
+<div class="stat">
+<span>Rebonds</span>
+<strong id="rebonds">0</strong>
+</div>
+
+<div class="stat">
+<span>Passes décisives</span>
+<strong id="passesDecisives">0</strong>
+</div>
+
+<div class="stat">
+<span>Interceptions</span>
+<strong id="interceptions">0</strong>
+</div>
+
+<div class="stat">
+<span>Contres</span>
+<strong id="contres">0</strong>
+</div>
+
+<div class="stat">
+<span>Pertes de balle</span>
+<strong id="pertesDeBalle">0</strong>
+</div>
+
+<div class="stat">
+<span>Fautes</span>
+<strong id="fautes">0</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>🏀 TIRS À 2 POINTS</h2>
+
+<div class="actions">
+
+<button class="action success" onclick="deuxPointsReussis()">
+2 PTS ✓
+</button>
+
+<button class="action danger" onclick="deuxPointsManques()">
+2 PTS ✕
+</button>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>🎯 TIRS À 3 POINTS</h2>
+
+<div class="actions">
+
+<button class="action success" onclick="troisPointsReussis()">
+3 PTS ✓
+</button>
+
+<button class="action danger" onclick="troisPointsManques()">
+3 PTS ✕
+</button>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>🏀 LANCERS FRANCS</h2>
+
+<div class="actions">
+
+<button class="action success" onclick="lfReussi()">
+LF ✓
+</button>
+
+<button class="action danger" onclick="lfManque()">
+LF ✕
+</button>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>📊 AUTRES STATISTIQUES</h2>
+
+<div class="actions">
+
+<button class="action" onclick="rebondOffensif()">
+REBOND OFFENSIF
+</button>
+
+<button class="action" onclick="rebondDefensif()">
+REBOND DÉFENSIF
+</button>
+
+<button class="action" onclick="passeDecisive()">
+PASSE DÉCISIVE
+</button>
+
+<button class="action" onclick="interception()">
+INTERCEPTION
+</button>
+
+<button class="action" onclick="contre()">
+CONTRE
+</button>
+
+<button class="action orange" onclick="perteDeBalle()">
+PERTE DE BALLE
+</button>
+
+<button class="action danger" onclick="faute()">
+FAUTE
+</button>
+
+</div>
+
+</div>
+
+
+<div class="box">
+
+<h2>⏱️ CHRONOMÈTRE</h2>
+
+<div class="controls">
+
+<button
+class="control"
+onclick="demarrerTimer()"
+>
+▶️ DÉMARRER
+</button>
+
+<button
+class="control"
+onclick="pauseTimer()"
+>
+⏸️ PAUSE
+</button>
+
+</div>
+
+<button
+class="mi-temps"
+onclick="miTemps()"
+>
+⏸️ MI-TEMPS
+</button>
+
+</div>
+
+
+<div class="box">
+
+<h2>↩️ ANNULER</h2>
+
+<button
+class="annuler"
+onclick="annuler()"
+>
+↩️ ANNULER LA DERNIÈRE ACTION
+</button>
+
+</div>
+
+
+<button
+class="fin"
+onclick="terminerMatch()"
+>
+🏁 TERMINER LE MATCH
+</button>
+
+</div>
+
+
+<script>
+
+let stats = {
+
+    points: 0,
+
+    tirsReussis: 0,
+    tirsTentes: 0,
+
+    deuxReussis: 0,
+    deuxTentes: 0,
+
+    troisReussis: 0,
+    troisTentes: 0,
+
+    lfReussis: 0,
+    lfTentes: 0,
+
+    rebondsOffensifs: 0,
+    rebondsDefensifs: 0,
+
+    passesDecisives: 0,
+    interceptions: 0,
+    contres: 0,
+
+    pertesDeBalle: 0,
+    fautes: 0
+
+};
+
+
+let historique = [];
+
+let secondes = 0;
+
+let timerEnMarche = false;
+
+let intervalTimer = null;
+
+
+let infos =
+    JSON.parse(
+        localStorage.getItem("basketMatchInfos") || "{}"
+    );
+
+
+document.getElementById("equipes").textContent =
+    (infos.equipe || "Mon équipe") +
+    " — " +
+    (infos.adversaire || "Adversaire");
+
+
+document.getElementById("date").textContent =
+    "📅 " +
+    (infos.date || "Date inconnue");
+
+
+function sauvegarderEtat() {
+
+    historique.push(
+        JSON.stringify(stats)
+    );
+
+}
+
+
+function deuxPointsReussis() {
+
+    sauvegarderEtat();
+
+    stats.points += 2;
+
+    stats.tirsReussis++;
+
+    stats.tirsTentes++;
+
+    stats.deuxReussis++;
+
+    stats.deuxTentes++;
+
+    afficher();
+
+}
+
+
+function deuxPointsManques() {
+
+    sauvegarderEtat();
+
+    stats.tirsTentes++;
+
+    stats.deuxTentes++;
+
+    afficher();
+
+}
+
+
+function troisPointsReussis() {
+
+    sauvegarderEtat();
+
+    stats.points += 3;
+
+    stats.tirsReussis++;
+
+    stats.tirsTentes++;
+
+    stats.troisReussis++;
+
+    stats.troisTentes++;
+
+    afficher();
+
+}
+
+
+function troisPointsManques() {
+
+    sauvegarderEtat();
+
+    stats.tirsTentes++;
+
+    stats.troisTentes++;
+
+    afficher();
+
+}
+
+
+function lfReussi() {
+
+    sauvegarderEtat();
+
+    stats.points += 1;
+
+    stats.lfReussis++;
+
+    stats.lfTentes++;
+
+    afficher();
+
+}
+
+
+function lfManque() {
+
+    sauvegarderEtat();
+
+    stats.lfTentes++;
+
+    afficher();
+
+}
+
+
+function rebondOffensif() {
+
+    sauvegarderEtat();
+
+    stats.rebondsOffensifs++;
+
+    afficher();
+
+}
+
+
+function rebondDefensif() {
+
+    sauvegarderEtat();
+
+    stats.rebondsDefensifs++;
+
+    afficher();
+
+}
+
+
+function passeDecisive() {
+
+    sauvegarderEtat();
+
+    stats.passesDecisives++;
+
+    afficher();
+
+}
+
+
+function interception() {
+
+    sauvegarderEtat();
+
+    stats.interceptions++;
+
+    afficher();
+
+}
+
+
+function contre() {
+
+    sauvegarderEtat();
+
+    stats.contres++;
+
+    afficher();
+
+}
+
+
+function perteDeBalle() {
+
+    sauvegarderEtat();
+
+    stats.pertesDeBalle++;
+
+    afficher();
+
+}
+
+
+function faute() {
+
+    sauvegarderEtat();
+
+    stats.fautes++;
+
+    afficher();
+
+}
+
+
+function annuler() {
+
+    if (historique.length === 0) {
+
+        alert(
+            "Aucune action à annuler."
+        );
+
+        return;
+
+    }
+
+    stats =
+        JSON.parse(
+            historique.pop()
+        );
+
+    afficher();
+
+}
+
+
+function pourcentage(reussis, tentes) {
+
+    if (tentes === 0) {
+        return 0;
+    }
+
+    return Math.round(
+        (reussis / tentes) * 100
+    );
+
+}
+
+
+function afficher() {
+
+    document.getElementById("points").textContent =
+        stats.points;
+
+    document.getElementById("tirs").textContent =
+        stats.tirsReussis +
+        " / " +
+        stats.tirsTentes;
+
+    document.getElementById("deuxPoints").textContent =
+        stats.deuxReussis +
+        " / " +
+        stats.deuxTentes;
+
+    document.getElementById("troisPoints").textContent =
+        stats.troisReussis +
+        " / " +
+        stats.troisTentes;
+
+    document.getElementById("lancersFrancs").textContent =
+        stats.lfReussis +
+        " / " +
+        stats.lfTentes;
+
+
+    document.getElementById("pourcentageDeux").textContent =
+        pourcentage(
+            stats.deuxReussis,
+            stats.deuxTentes
+        ) +
+        " %";
+
+
+    document.getElementById("pourcentageTrois").textContent =
+        pourcentage(
+            stats.troisReussis,
+            stats.troisTentes
+        ) +
+        " %";
+
+
+    document.getElementById("pourcentageLF").textContent =
+        pourcentage(
+            stats.lfReussis,
+            stats.lfTentes
+        ) +
+        " %";
+
+
+    document.getElementById("rebonds").textContent =
+        stats.rebondsOffensifs +
+        stats.rebondsDefensifs;
+
+    document.getElementById("passesDecisives").textContent =
+        stats.passesDecisives;
+
+    document.getElementById("interceptions").textContent =
+        stats.interceptions;
+
+    document.getElementById("contres").textContent =
+        stats.contres;
+
+    document.getElementById("pertesDeBalle").textContent =
+        stats.pertesDeBalle;
+
+    document.getElementById("fautes").textContent =
+        stats.fautes;
+
+}
+
+
+function afficherTimer() {
+
+    let minutes =
+        Math.floor(secondes / 60);
+
+    let sec =
+        secondes % 60;
+
+    document.getElementById("timer").textContent =
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(sec).padStart(2, "0");
+
+}
+
+
+function demarrerTimer() {
+
+    if (timerEnMarche) {
+        return;
+    }
+
+    timerEnMarche = true;
+
+    intervalTimer =
+        setInterval(
+
+            function() {
+
+                secondes++;
+
+                afficherTimer();
+
+            },
+
+            1000
+
+        );
+
+}
+
+
+function pauseTimer() {
+
+    timerEnMarche = false;
+
+    clearInterval(intervalTimer);
+
+}
+
+
+function miTemps() {
+
+    pauseTimer();
+
+    alert(
+        "⏸️ MI-TEMPS\n\nLe chronomètre est en pause."
+    );
+
+}
+
+
+function terminerMatch() {
+
+    timerEnMarche = false;
+
+    clearInterval(intervalTimer);
+
+    localStorage.setItem(
+        "basketStatsMatch",
+
+        JSON.stringify({
+
+            stats: stats,
+
+            tempsJeu: secondes,
+
+            equipe:
+                infos.equipe || "",
+
+            adversaire:
+                infos.adversaire || "",
+
+            date:
+                infos.date || ""
+
+        })
+
+    );
+
+    window.location.href =
+        "fin-match.html";
+
+}
+
+
+afficher();
+
+afficherTimer();
+
+</script>
+
+</body>
+
+</html>

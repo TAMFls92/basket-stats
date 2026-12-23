@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mes matchs - Basket Stats</title>
+
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: white;
+    color: black;
+}
+
+.app {
+    max-width: 900px;
+    margin: auto;
+    padding: 25px 20px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+.match {
+    border: 2px solid #1677ff;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 18px;
+    cursor: pointer;
+}
+
+.match:hover {
+    background: #f7faff;
+}
+
+.match h2 {
+    margin-top: 0;
+}
+
+.score {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    margin: 15px 0;
+}
+
+.victoire {
+    color: #20b26b;
+    font-weight: bold;
+}
+
+.defaite {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.egalite {
+    color: #f28c28;
+    font-weight: bold;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.stat {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.supprimer {
+    background: #e74c3c;
+    color: white;
+    border: none;
+}
+
+.accueil {
+    background: white;
+    color: #1677ff;
+    border: 2px solid #1677ff;
+}
+
+.vide {
+    text-align: center;
+    padding: 40px 10px;
+    font-size: 20px;
+}
+
+@media (max-width: 600px) {
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>🏀 MES MATCHS</h1>
+
+<div id="listeMatchs"></div>
+
+<button
+    class="accueil"
+    onclick="window.location.href='index.html'"
+>
+🏠 RETOUR À L'ACCUEIL
+</button>
+
+</div>
+
+<script>
+
+function pourcentage(reussis, tentes) {
+
+    if (tentes === 0) {
+        return 0;
+    }
+
+    return Math.round(
+        (reussis / tentes) * 100
+    );
+
+}
+
+
+function afficherMatchs() {
+
+    let liste =
+        document.getElementById("listeMatchs");
+
+    let matchs =
+        JSON.parse(
+            localStorage.getItem("basketStatsMatchs") || "[]"
+        );
+
+    liste.innerHTML = "";
+
+
+    if (matchs.length === 0) {
+
+        liste.innerHTML =
+            `<div class="vide">
+                Aucun match enregistré pour le moment.
+            </div>`;
+
+        return;
+    }
+
+
+    for (
+        let i = matchs.length - 1;
+        i >= 0;
+        i--
+    ) {
+
+        let match = matchs[i];
+
+        let stats = match.stats;
+
+        let resultat = "";
+
+
+        if (
+            match.scoreEquipe >
+            match.scoreAdversaire
+        ) {
+
+            resultat =
+                `<div class="victoire">
+                    🏆 VICTOIRE
+                </div>`;
+
+        }
+
+        else if (
+            match.scoreEquipe <
+            match.scoreAdversaire
+        ) {
+
+            resultat =
+                `<div class="defaite">
+                    ❌ DÉFAITE
+                </div>`;
+
+        }
+
+        else {
+
+            resultat =
+                `<div class="egalite">
+                    🤝 ÉGALITÉ
+                </div>`;
+
+        }
+
+
+        let minutes =
+            Math.floor(match.tempsJeu / 60);
+
+        let secondes =
+            match.tempsJeu % 60;
+
+
+        let temps =
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(secondes).padStart(2, "0");
+
+
+        liste.innerHTML += `
+
+            <div
+                class="match"
+                onclick="ouvrirMatch(${i})"
+            >
+
+                <h2>
+                    🏀 ${match.equipe || "Mon équipe"}
+                    —
+                    ${match.adversaire || "Adversaire"}
+                </h2>
+
+                <div>
+                    📅 ${match.date || "Date inconnue"}
+                </div>
+
+                <div class="score">
+                    ${match.scoreEquipe}
+                    -
+                    ${match.scoreAdversaire}
+                </div>
+
+                <div style="text-align:center;">
+                    ${resultat}
+                </div>
+
+
+                <h3>
+                    👤 TOM — N°8
+                </h3>
+
+
+                <div class="stats">
+
+                    <div class="stat">
+                        Points :
+                        <strong>
+                            ${stats.points}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Tirs :
+                        <strong>
+                            ${stats.tirsReussis}
+                            /
+                            ${stats.tirsTentes}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        2 points :
+                        <strong>
+                            ${stats.deuxReussis}
+                            /
+                            ${stats.deuxTentes}
+                            — 
+                            ${pourcentage(
+                                stats.deuxReussis,
+                                stats.deuxTentes
+                            )} %
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        3 points :
+                        <strong>
+                            ${stats.troisReussis}
+                            /
+                            ${stats.troisTentes}
+                            —
+                            ${pourcentage(
+                                stats.troisReussis,
+                                stats.troisTentes
+                            )} %
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Lancers francs :
+                        <strong>
+                            ${stats.lfReussis}
+                            /
+                            ${stats.lfTentes}
+                            —
+                            ${pourcentage(
+                                stats.lfReussis,
+                                stats.lfTentes
+                            )} %
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Rebonds :
+                        <strong>
+                            ${
+                                stats.rebondsOffensifs +
+                                stats.rebondsDefensifs
+                            }
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Passes décisives :
+                        <strong>
+                            ${stats.passesDecisives}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Interceptions :
+                        <strong>
+                            ${stats.interceptions}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Contres :
+                        <strong>
+                            ${stats.contres}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Pertes de balle :
+                        <strong>
+                            ${stats.pertesDeBalle}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Fautes :
+                        <strong>
+                            ${stats.fautes}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Temps de jeu :
+                        <strong>
+                            ${temps}
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <button
+                    class="supprimer"
+                    onclick="event.stopPropagation(); supprimerMatch(${i})"
+                >
+                    🗑️ SUPPRIMER CE MATCH
+                </button>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+function ouvrirMatch(index) {
+
+    localStorage.setItem(
+        "basketMatchSelectionne",
+        index
+    );
+
+    window.location.href =
+        "details-match.html";
+}
+
+
+function supprimerMatch(index) {
+
+    let confirmation =
+        confirm(
+            "⚠️ Veux-tu vraiment supprimer ce match ?"
+        );
+
+
+    if (!confirmation) {
+        return;
+    }
+
+
+    let matchs =
+        JSON.parse(
+            localStorage.getItem("basketStatsMatchs") || "[]"
+        );
+
+
+    matchs.splice(index, 1);
+
+
+    localStorage.setItem(
+        "basketStatsMatchs",
+        JSON.stringify(matchs)
+    );
+
+
+    afficherMatchs();
+
+}
+
+
+afficherMatchs();
+
+</script>
+
+</body>
+
+</html>

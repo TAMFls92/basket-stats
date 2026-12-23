@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1677ff">
+
+<title>Basket Stats</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: white;
+    color: black;
+}
+
+.app {
+    max-width: 900px;
+    margin: auto;
+    padding: 25px 18px 40px;
+}
+
+.logo {
+    text-align: center;
+    font-size: 50px;
+    margin-bottom: 5px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 36px;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+.player {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 8px;
+    margin-bottom: 25px;
+    color: #1677ff;
+    font-weight: bold;
+}
+
+
+/* RÉSUMÉ */
+
+.resume {
+    border: 2px solid #1677ff;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.resume h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.stat {
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    padding: 15px 10px;
+    text-align: center;
+    background: #fafafa;
+}
+
+.stat span {
+    display: block;
+    font-size: 15px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 26px;
+    margin-top: 6px;
+}
+
+
+/* POURCENTAGES */
+
+.tirs {
+    border: 2px solid #1677ff;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.tirs h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+.tirs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.tir {
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    padding: 15px 10px;
+    text-align: center;
+    background: #fafafa;
+}
+
+.tir span {
+    display: block;
+    font-size: 15px;
+}
+
+.tir strong {
+    display: block;
+    font-size: 26px;
+    margin-top: 6px;
+    color: #1677ff;
+}
+
+
+/* BOUTONS */
+
+.boutons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+button {
+    width: 100%;
+    min-height: 58px;
+    padding: 15px;
+    border-radius: 15px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+.principal {
+    background: #1677ff;
+    color: white;
+    border: none;
+}
+
+.secondaire {
+    background: white;
+    color: #1677ff;
+    border: 2px solid #1677ff;
+}
+
+
+/* DERNIER MATCH */
+
+.dernier {
+    border: 2px solid #1677ff;
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.dernier h2 {
+    margin-top: 0;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.dernier-match {
+    text-align: center;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.aucun {
+    text-align: center;
+    font-size: 18px;
+    padding: 10px;
+}
+
+
+/* TÉLÉPHONE */
+
+@media (max-width: 600px) {
+
+    .app {
+        padding: 20px 12px 30px;
+    }
+
+    .logo {
+        font-size: 45px;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+    .player {
+        font-size: 18px;
+        margin-bottom: 20px;
+    }
+
+    .resume,
+    .tirs,
+    .dernier {
+        padding: 16px;
+        border-radius: 17px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .tirs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .boutons {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    button {
+        min-height: 62px;
+        font-size: 18px;
+    }
+
+    .dernier-match {
+        font-size: 17px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="logo">🏀</div>
+
+<h1>BASKET STATS</h1>
+
+<div class="player">
+TOM — N°8
+</div>
+
+
+<div class="resume">
+
+<h2>📊 RÉSUMÉ</h2>
+
+<div class="stats">
+
+<div class="stat">
+<span>Matchs</span>
+<strong id="matchs">0</strong>
+</div>
+
+<div class="stat">
+<span>Points / match</span>
+<strong id="moyPoints">0</strong>
+</div>
+
+<div class="stat">
+<span>Victoires</span>
+<strong id="victoires">0</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="tirs">
+
+<h2>🎯 RÉUSSITE AUX TIRS</h2>
+
+<div class="tirs-grid">
+
+<div class="tir">
+<span>2 points</span>
+<strong id="pourcentageDeux">0 %</strong>
+</div>
+
+<div class="tir">
+<span>3 points</span>
+<strong id="pourcentageTrois">0 %</strong>
+</div>
+
+<div class="tir">
+<span>Lancers francs</span>
+<strong id="pourcentageLF">0 %</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="boutons">
+
+<button
+class="principal"
+onclick="window.location.href='nouveau-match.html'"
+>
+🏀 NOUVEAU MATCH
+</button>
+
+
+<button
+class="secondaire"
+onclick="window.location.href='mes-matchs.html'"
+>
+📋 MES MATCHS
+</button>
+
+
+<button
+class="secondaire"
+onclick="window.location.href='statistiques-saison.html'"
+>
+📊 STATISTIQUES SAISON
+</button>
+
+
+<button
+class="secondaire"
+onclick="window.location.href='carriere.html'"
+>
+🏆 CARRIÈRE
+</button>
+
+</div>
+
+
+<div class="dernier">
+
+<h2>🕐 DERNIER MATCH</h2>
+
+<div
+id="dernierMatch"
+class="dernier-match"
+>
+
+<div class="aucun">
+Aucun match enregistré pour le moment.
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let matchs =
+    JSON.parse(
+        localStorage.getItem("basketStatsMatchs") || "[]"
+    );
+
+
+let nombreMatchs =
+    matchs.length;
+
+
+let totalPoints = 0;
+
+let victoires = 0;
+
+let totalDeuxReussis = 0;
+let totalDeuxTentes = 0;
+
+let totalTroisReussis = 0;
+let totalTroisTentes = 0;
+
+let totalLFReussis = 0;
+let totalLFTentes = 0;
+
+
+for (let match of matchs) {
+
+    let stats = match.stats;
+
+    totalPoints += stats.points;
+
+    totalDeuxReussis +=
+        stats.deuxReussis;
+
+    totalDeuxTentes +=
+        stats.deuxTentes;
+
+    totalTroisReussis +=
+        stats.troisReussis;
+
+    totalTroisTentes +=
+        stats.troisTentes;
+
+    totalLFReussis +=
+        stats.lfReussis;
+
+    totalLFTentes +=
+        stats.lfTentes;
+
+
+    if (
+        match.scoreEquipe >
+        match.scoreAdversaire
+    ) {
+
+        victoires++;
+
+    }
+
+}
+
+
+function pourcentage(reussis, tentes) {
+
+    if (tentes === 0) {
+        return 0;
+    }
+
+    return Math.round(
+        (reussis / tentes) * 100
+    );
+
+}
+
+
+document.getElementById("matchs").textContent =
+    nombreMatchs;
+
+
+document.getElementById("victoires").textContent =
+    victoires;
+
+
+if (nombreMatchs > 0) {
+
+    document.getElementById("moyPoints").textContent =
+        (totalPoints / nombreMatchs).toFixed(1);
+
+}
+
+
+document.getElementById("pourcentageDeux").textContent =
+    pourcentage(
+        totalDeuxReussis,
+        totalDeuxTentes
+    ) + " %";
+
+
+document.getElementById("pourcentageTrois").textContent =
+    pourcentage(
+        totalTroisReussis,
+        totalTroisTentes
+    ) + " %";
+
+
+document.getElementById("pourcentageLF").textContent =
+    pourcentage(
+        totalLFReussis,
+        totalLFTentes
+    ) + " %";
+
+
+if (nombreMatchs > 0) {
+
+    let dernier =
+        matchs[nombreMatchs - 1];
+
+
+    let resultat = "";
+
+
+    if (
+        dernier.scoreEquipe >
+        dernier.scoreAdversaire
+    ) {
+
+        resultat = "🏆 VICTOIRE";
+
+    }
+
+    else if (
+        dernier.scoreEquipe <
+        dernier.scoreAdversaire
+    ) {
+
+        resultat = "❌ DÉFAITE";
+
+    }
+
+    else {
+
+        resultat = "🤝 ÉGALITÉ";
+
+    }
+
+
+    document.getElementById("dernierMatch").innerHTML = `
+
+        <strong>
+            ${dernier.equipe || "Mon équipe"}
+            —
+            ${dernier.adversaire || "Adversaire"}
+        </strong>
+
+        <br>
+
+        📅 ${dernier.date || "Date inconnue"}
+
+        <br>
+
+        🏀 Score :
+        ${dernier.scoreEquipe}
+        -
+        ${dernier.scoreAdversaire}
+
+        <br>
+
+        ${resultat}
+
+        <br>
+
+        ⭐ Tom :
+        ${dernier.stats.points} points
+
+    `;
+
+}
+
+</script>
+
+
+<script>
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", function() {
+
+        navigator.serviceWorker.register("service-worker.js")
+            .then(function() {
+
+                console.log(
+                    "Basket Stats est prêt !"
+                );
+
+            })
+            .catch(function(erreur) {
+
+                console.log(
+                    "Erreur service worker :",
+                    erreur
+                );
+
+            });
+
+    });
+
+}
+
+</script>
+
+</body>
+
+</html>
